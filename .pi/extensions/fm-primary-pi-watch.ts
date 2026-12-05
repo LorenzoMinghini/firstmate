@@ -712,7 +712,10 @@ export default function (pi: ExtensionAPI) {
   // streaming main at the user message_start that joins the running run.
   function consumeWake(owner: SessionGeneration, text: string): void {
     for (const [token, wake] of owner.unconsumedWakes) {
-      if (wake.content !== text) continue;
+      // The harness delivers the operational input with its own wrapper prefix, so the
+      // delivered text CONTAINS the encoded wake rather than equalling it. Match by
+      // containment so a pending close is consumed instead of re-offered every turn.
+      if (wake.content !== text && !text.includes(wake.content)) continue;
       owner.unconsumedWakes.delete(token);
       wake.pending.delivered = true;
       try {
